@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GLA Exam Prep Portal</title>
+  <style>
+    :root {
+      --bg: #f7f4ea;
+      --text: #173221;
+      --muted: #6f7365;
+      --muted-strong: #42513f;
+      --surface: #fffdf7;
+      --surface-alt: #f4efe1;
+      --soft: #ece4cf;
+      --border: #cdbf9a;
+      --input: #faf6ea;
+      --shadow: 0 10px 34px rgba(40, 59, 36, .14);
+      --brand: #2f6b3d;
+      --brand-dark: #234f2d;
+      --gold: #d4a62a;
+      --danger: #8b2e24
+    }
+
+    body.dark {
+      --bg: #0f1a13;
+      --text: #eef2e8;
+      --muted: #b9c3b1;
+      --muted-strong: #dbe4d4;
+      --surface: #17231a;
+      --surface-alt: #213126;
+      --soft: #28382c;
+      --border: #415844;
+      --input: #132017;
+      --shadow: 0 14px 36px rgba(0, 0, 0, .32);
+      --brand: #5f9a61;
+      --brand-dark: #8fbd83;
+      --gold: #d8b657;
+      --danger: #c16f61
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .2s, color .2s
+    }
+
+    /* ── Layout ── */
+    .page {
+      display: none;
+      min-height: 100vh
+    }
+
+    .page.active {
+      display: block
+    }
+
+    /* ── Utility ── */
+    .portal-tools {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 300;
+      flex-wrap: wrap;
+      justify-content: flex-end
+    }
+
+    .theme-toggle {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .2);
+      transition: transform .15s, background .15s
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px)
+    }
+
+    body.dark .theme-toggle {
+      background: var(--gold);
+      color: #173221
+    }
+
+    .moon-icon {
+      font-size: 18px;
+      line-height: 1
+    }
+
+    /* ── Login ── */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #264d31 0%, #1e4026 50%, #d4a62a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .login-wrap::before {
+      content: "";
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #4a8f59 0%, transparent 70%);
+      opacity: 0.5;
+      filter: blur(40px);
+      border-radius: 50%;
+    }
+    .login-wrap::after {
+      content: "";
+      position: absolute;
+      bottom: -150px;
+      left: -150px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #e6bb45 0%, transparent 70%);
+      opacity: 0.3;
+      filter: blur(60px);
+      border-radius: 50%;
+    }
+
+    body.dark .login-wrap {
+      background: linear-gradient(135deg, #0a140d 0%, #102115 55%, #4d3a11 100%);
+    }
+
+    .login-box {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      z-index: 10;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    body.dark .login-box {
+      background: rgba(22, 23, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 1.5rem
+    }
+
+    .login-logo h1 {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+      margin-top: .5rem
+    }
+
+    .login-logo p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--gold) 100%);
+      color: #fff;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22)
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted-strong);
+      display: block;
+      margin-bottom: 4px;
+      margin-top: 14px
+    }
+
+    input[type=text],
+    input[type=password],
+    select,
+    input[type=date],
+    input[type=file] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: var(--input);
+      color: var(--text);
+      outline: none;
+      transition: border .15s, background .15s, color .15s
+    }
+
+    input[type=text]:focus,
+    input[type=password]:focus,
+    select:focus,
+    input[type=date]:focus,
+    input[type=file]:focus {
+      border-color: var(--brand);
+      background: var(--surface)
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+      margin-top: 1.2rem
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark)
+    }
+
+    .btn-sm {
+      display: inline-block;
+      width: auto;
+      padding: 6px 14px;
+      font-size: 12px
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 0.5px solid var(--border)
+    }
+
+    .btn-outline:hover {
+      background: var(--soft)
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none
+    }
+
+    .btn-danger:hover {
+      background: #73231b
+    }
+
+    .hint-box {
+      background: var(--soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 1rem;
+      font-size: 11px;
+      color: var(--muted-strong);
+      line-height: 1.8
+    }
+
+    .hint-box b {
+      color: var(--text)
+    }
+
+    .err {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 8px;
+      text-align: center;
+      min-height: 16px
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .75rem 1.5rem;
+      background: var(--surface);
+      border-bottom: 0.5px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100
+    }
+
+    .topbar-brand {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted-strong)
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: #fff;
+      flex-shrink: 0
+    }
+
+    /* ── Content ── */
+    .content {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem
+    }
+
+    .card h3 {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: .75rem;
+      padding-bottom: .5rem;
+      border-bottom: .5px solid var(--border)
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 1.25rem
+    }
+
+    .stat {
+      background: var(--soft);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text)
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px
+    }
+
+    /* ── Subject cards ── */
+    .subj-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.25rem
+    }
+
+    .subj-card {
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      padding: 12px;
+      cursor: pointer;
+      transition: all .2s;
+      background: var(--surface);
+      position: relative
+    }
+
+    .subj-card.selected {
+      border-width: 2px
+    }
+
+    .subj-card:hover {
+      transform: translateY(-1px)
+    }
+
+    .subj-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 500;
+      margin-bottom: 6px
+    }
+
+    .subj-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 2px
+    }
+
+    .subj-exam {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .subj-check {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #fff
+    }
+
+    /* ── Progress bar ── */
+    .prog-wrap {
+      margin-bottom: .5rem
+    }
+
+    .prog-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 3px
+    }
+
+    .prog-bar {
+      height: 5px;
+      background: var(--soft);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .4s
+    }
+
+    /* ── Topics ── */
+    .topic-section {
+      margin-bottom: 1.25rem
+    }
+
+    .topic-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .6rem .75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: .5rem
+    }
+
+    .topic-header h4 {
+      font-size: 13px;
+      font-weight: 500
+    }
+
+    .topic-list {
+      list-style: none
+    }
+
+    .topic-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-bottom: .5px solid var(--soft);
+      font-size: 12px;
+      color: var(--muted-strong);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background .1s
+    }
+
+    .topic-item:hover {
+      background: var(--surface-alt)
+    }
+
+    .topic-item:last-child {
+      border-bottom: none
+    }
+
+    .topic-item input[type=checkbox] {
+      accent-color: var(--brand);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+      flex-shrink: 0
+    }
+
+    .topic-item.done span {
+      text-decoration: line-through;
+      opacity: .45
+    }
+
+    /* ── Table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px
+    }
+
+    th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--muted-strong);
+      font-size: 11px;
+      padding: 8px 10px;
+      border-bottom: .5px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: .04em
+    }
+
+    td {
+      padding: 10px 10px;
+      border-bottom: .5px solid var(--soft);
+      color: var(--text);
+      vertical-align: middle
+    }
+
+    tr:last-child td {
+      border-bottom: none
+    }
+
+    tr:hover td {
+      background: var(--surface-alt)
+    }
+
+    /* ── Admin specific ── */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 1.25rem
+    }
+
+    .mini-prog {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 11px
+    }
+
+    .mini-prog-bar {
+      flex: 1;
+      height: 4px;
+      background: var(--soft);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .mini-prog-fill {
+      height: 100%;
+      border-radius: 2px
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 500
+    }
+
+    .student-detail {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: .75rem
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap
+    }
+
+    .tab {
+      padding: 6px 14px;
+      border: .5px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--muted-strong);
+      transition: all .15s
+    }
+
+    .tab.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text)
+    }
+
+    /* ── Chart container ── */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 240px
+    }
+
+    /* ── Responsive ── */
+    @media(max-width:640px) {
+      .portal-tools {
+        left: 12px;
+        right: 12px;
+        top: 12px
+      }
+
+      .subj-grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .stat-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .admin-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .hidden {
+      display: none
+    }
+
+    .divider {
+      height: .5px;
+      background: var(--border);
+      margin: 1rem 0
+    }
+
+    .assign-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border: .5px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      transition: all .2s;
+      gap: 10px
+    }
+
+    .assign-item.done {
+      opacity: .6;
+      background: var(--surface-alt)
+    }
+
+    .assign-item.done .assign-title {
+      text-decoration: line-through
+    }
+
+    .assign-info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .assign-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .assign-meta {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .assign-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .note-card {
+      background: var(--soft);
+      border-radius: 8px;
+      padding: 12px;
+      position: relative;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .note-card-text {
+      font-size: 13px;
+      color: var(--text);
+      flex: 1;
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+
+    .note-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--muted-strong);
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-icon:hover {
+      color: var(--danger);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="portal-tools">
+    <button class="theme-toggle" id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle dark mode"
+      title="Toggle dark mode">
+      <span class="moon-icon">&#9681;</span>
+    </button>
+  </div>
+
+  <!-- LOGIN PAGE -->
+  <div id="page-login" class="page active">
+    <div class="login-wrap">
+      <div class="login-box" id="box-login">
+        <div class="login-logo">
+          <div class="logo-badge">G</div>
+          <h1>GLA Exam Prep Portal</h1>
+          <p>B.Tech CS (Hons.) · End-Term 2025-26</p>
+        </div>
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="e.g. rahul" />
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••"
+          onkeydown="if(event.key==='Enter')handleLogin()" />
+        <div class="err" id="login-err"></div>
+        <button class="btn btn-primary" onclick="handleLogin()">Sign In</button>
+        <div style="font-size:12px;text-align:center;margin-top:15px;color:#888780">
+          New student? <a href="#" onclick="toggleAuthMode(event)"
+            style="color:var(--brand);text-decoration:none;font-weight:500">Create an account</a>
+        </div>
+      </div>
+
+      <div class="login-box hidden" id="box-register">
+        <div class="login-logo">
+          <div class="logo-badge">G</div>
+          <h1>Create Account</h1>
+          <p>Join GLA Exam Prep Portal</p>
+        </div>
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="e.g. John Doe" />
+        <label>Username</label>
+        <input type="text" id="reg-user" placeholder="Unique username" />
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="••••••••"
+          onkeydown="if(event.key==='Enter')handleRegister()" />
+        <div class="err" id="reg-err"></div>
+        <button class="btn btn-primary" onclick="handleRegister()">Sign Up</button>
+        <div style="font-size:12px;text-align:center;margin-top:15px;color:#888780">
+          Already have an account? <a href="#" onclick="toggleAuthMode(event)"
+            style="color:var(--brand);text-decoration:none;font-weight:500">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT PAGE -->
+  <div id="page-student" class="page">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <div class="logo-badge" style="width:28px;height:28px;font-size:13px;border-radius:7px">G</div>
+        GLA Exam Prep
+      </div>
+      <div class="topbar-user">
+        <div class="avatar" id="s-avatar" style="background:var(--brand)">R</div>
+        <span id="s-username">Student</span>
+        <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="content" id="student-content"></div>
+  </div>
+
+  <!-- ADMIN PAGE -->
+  <div id="page-admin" class="page">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <div class="logo-badge"
+          style="width:28px;height:28px;font-size:13px;border-radius:7px;background:var(--brand-dark)">A</div>
+        Admin Dashboard
+      </div>
+      <div class="topbar-user">
+        <div class="avatar" style="background:var(--brand-dark)">A</div>
+        <span id="a-username">Admin</span>
+        <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="content" id="admin-content"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script>
+    /* ─── DATA ─── */
+    const SUBJECTS = [
+      {
+        id: 'maths', code: 'BMAS 0121', name: 'Linear Algebra', exam: 'May 8, 2026', color: '#2F6B3D', bg: '#E6F0E4', tc: '#234F2D',
+        topics: ['Matrix inverse by elementary transformations', 'Rank of a matrix (echelon form)', 'Vector spaces & subspaces', 'Linear independence & dependence', 'Basis and dimension', 'Linear transformation, Kernel & Range', 'Rank-Nullity theorem', 'Partitioned matrices', 'Inner product space, Orthogonal vectors', 'Gram-Schmidt orthogonalization, QR', 'Systems of linear equations', 'Sensitivity analysis, Network flow', 'Eigenvalues and Eigenvectors', 'Cayley-Hamilton theorem', 'Diagonalization of a matrix', 'LU factorization']
+      },
+      {
+        id: 'dbms', code: 'BCSC 0064', name: 'Database Technology', exam: 'May 11, 2026', color: '#4A7B47', bg: '#EAF2E4', tc: '#2E5A31',
+        topics: ['DBMS overview, DB vs File System', 'Architecture, Data independence', 'ER Model, ER Diagrams', 'Generalization, Specialization, Aggregation', 'Relational model, Integrity constraints', 'Relational Algebra (all operations + joins)', 'Normalization: 1NF, 2NF, 3NF, BCNF', 'Functional dependencies, Keys', 'Transaction processing, ACID properties', 'Serializability, Conflict & View serial.', 'Log-based recovery, Deadlock handling', 'Concurrency control, Locking (2PL)', 'Timestamp & Validation protocols', 'Distributed databases, Fragmentation', 'Python DB connectivity']
+      },
+      {
+        id: 'dld', code: 'BCSG 0053', name: 'Digital Logic Design', exam: 'May 12, 2026', color: '#D4A62A', bg: '#F8EECF', tc: '#775616',
+        topics: ['Number systems & conversions', 'Signed numbers, Floating point', 'BCD, Excess-3, Gray code, Hamming code', 'Logic gates, Boolean algebra', 'SOP/POS, K-Map simplification', 'Combinational circuits: adder, subtractor', 'Multiplexer, Demultiplexer, Comparator', 'Encoder, Decoder, Priority encoder', 'SR, JK, D, T flip-flops', 'Mealy & Moore state machines', 'Shift registers (SISO, SIPO, PISO, PIPO)', 'Counters: ripple, synchronous, ring, Johnson', 'RAM, ROM, PAL, PLA architectures']
+      },
+      {
+        id: 'ai', code: 'BCSG 0054', name: 'AI & Analytics', exam: 'May 13, 2026', color: '#6B8B3D', bg: '#EEF4DF', tc: '#3D5C20',
+        topics: ['Introduction to AI, Intelligent Agents', 'State space, BFS, DFS search', 'Greedy best-first, A* search', 'Adversarial search, Alpha-Beta pruning', 'Propositional & First Order Predicate Logic', 'Hill climbing, Simulated annealing', 'Backtracking, Linear programming', 'ML basics: Regression, Classification', 'Data analytics overview, types of data', 'Stages of analytics pipeline', 'EDA, statistical tests (t-test, ANOVA)', 'Mean, Median, Mode, Variance, Correlation', 'Clustering & Association Rule Mining', 'Case studies: Business, Healthcare, Finance']
+      },
+      {
+        id: 'english', code: 'BELH 0016', name: 'English Communication', exam: 'May 14, 2026', color: '#B88B2A', bg: '#F8F0DA', tc: '#6E5315',
+        topics: ['TED Talk analysis (listening skills)', 'Extempore & Parliamentary debate', 'Determiners & Prepositions (grammar)', 'Reading: "Water" by C.V. Raman', 'Writing: Application & Email formats', 'Group discussion techniques', 'Presentation & Interview skills', 'Direct & Indirect Narration (grammar)', 'Punctuation rules', 'Unseen passage comprehension', 'Paraphrasing techniques', 'Cover letter & CV writing']
+      },
+      {
+        id: 'python', code: 'BCSC 0702', name: 'Python OOP', exam: 'May 16, 2026', color: '#3B7A57', bg: '#E3F0E8', tc: '#1F4E39',
+        topics: ['OOP concepts: Encapsulation, Abstraction', 'Inheritance: Single, Multiple, Multilevel', 'Polymorphism: Overloading, Overriding', 'Class vs Instance variables, self', '__init__(), Instance, Class & Static methods', 'MRO, super(), Method overriding', 'Magic methods & Operator overloading', 'Abstract classes using abc module', 'Tkinter: widgets, layout managers', 'Event-driven programming, callbacks', 'Socket programming, Client-server model', 'NumPy: arrays, operations, stats', 'Matplotlib: charts and graphs', 'Mini-projects: Calculator, Chat, Data viz']
+      }
+    ];
+
+    const SEED_USERS = [
+      { username: 'admin', password: 'admin123', role: 'admin', name: 'Admin House', enrollNo: 'ADMIN' }
+    ];
+    const SAFE_ADMIN_USER = SEED_USERS[0];
+    const SEEDED_STUDENT_USERNAMES = ['rahul', 'priya', 'aman', 'neha', 'vikash', 'shreya', 'arjun', 'kavya'];
+
+
+
+    /* ─── STORAGE ─── */
+    const store = {
+      async get(key) {
+        try {
+          if (window.storage) { const r = await window.storage.get(key, true); return r ? JSON.parse(r.value) : null; }
+          const v = localStorage.getItem(key); return v ? JSON.parse(v) : null;
+        } catch { return null; }
+      },
+      async set(key, value) {
+        try {
+          const s = JSON.stringify(value);
+          if (window.storage) await window.storage.set(key, s, true);
+          else localStorage.setItem(key, s);
+        } catch (e) { console.error(e); }
+      }
+    };
+
+    /* ─── STATE ─── */
+    let currentUser = null;
+    let adminChart = null;
+
+    function applyTheme(theme) {
+      document.body.classList.toggle('dark', theme === 'dark');
+      const btn = document.getElementById('theme-toggle');
+      if (btn) btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('gla_theme') || 'light';
+      applyTheme(saved);
+    }
+
+    function toggleTheme() {
+      const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem('gla_theme', next);
+      applyTheme(next);
+    }
+
+    /* ─── INIT ─── */
+    async function init() {
+      document.getElementById('page-login').classList.add('active');
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const data = await res.json();
+          currentUser = data.user;
+          switchPage('page-login', currentUser.role === 'admin' ? 'page-admin' : 'page-student');
+          if (currentUser.role === 'admin') renderAdmin();
+          else renderStudent();
+        }
+      } catch (e) {
+        console.log('Not logged in');
+      }
+    }
+
+    /* ─── AUTH ─── */
+    async function handleLogin() {
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value.trim();
+      const err = document.getElementById('login-err');
+      err.textContent = '';
+      if (!u || !p) { err.textContent = 'Enter username and password.'; return; }
+      
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          currentUser = data.user;
+          switchPage('page-login', currentUser.role === 'admin' ? 'page-admin' : 'page-student');
+          if (currentUser.role === 'admin') renderAdmin();
+          else renderStudent();
+        } else {
+          const data = await res.json();
+          err.textContent = data.message || 'Invalid credentials.';
+        }
+      } catch (e) {
+        err.textContent = 'Network error.';
+      }
+    }
+
+    async function logout() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } catch (e) {}
+      
+      currentUser = null;
+      if (adminChart) { adminChart.destroy(); adminChart = null; }
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-login').classList.add('active');
+      document.getElementById('box-login').classList.remove('hidden');
+      const boxReg = document.getElementById('box-register');
+      if (boxReg) boxReg.classList.add('hidden');
+      ['login-user', 'login-pass', 'reg-name', 'reg-user', 'reg-pass'].forEach(id => {
+        if(document.getElementById(id)) document.getElementById(id).value = '';
+      });
+      ['login-err', 'reg-err'].forEach(id => {
+        if(document.getElementById(id)) document.getElementById(id).textContent = '';
+      });
+    }
+
+    function switchPage(from, to) {
+      document.getElementById(from).classList.remove('active');
+      document.getElementById(to).classList.add('active');
+    }
+
+    function toggleAuthMode(e) {
+      e?.preventDefault();
+      document.getElementById('box-login').classList.toggle('hidden');
+      document.getElementById('box-register').classList.toggle('hidden');
+      document.getElementById('login-err').textContent = '';
+      document.getElementById('reg-err').textContent = '';
+    }
+
+    async function handleRegister() {
+      const n = document.getElementById('reg-name').value.trim();
+      const u = document.getElementById('reg-user').value.trim();
+      const p = document.getElementById('reg-pass').value.trim();
+      const err = document.getElementById('reg-err');
+      err.textContent = '';
+
+      if (!n || !u || !p) { err.textContent = 'All fields are required.'; return; }
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: n, username: u, password: p })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          currentUser = data.user;
+          switchPage('page-login', 'page-student');
+          renderStudent();
+          ['reg-name', 'reg-user', 'reg-pass'].forEach(id => document.getElementById(id).value = '');
+        } else {
+          const data = await res.json();
+          err.textContent = data.message || 'Registration failed.';
+        }
+      } catch(e) {
+        err.textContent = 'Network error.';
+      }
+    }
+
+    /* ─── HELPERS ─── */
+    function pct(prog, subjectId) {
+      const s = prog[subjectId]; if (!s || !s.enabled) return 0;
+      const done = s.topics.filter(Boolean).length;
+      return Math.round(done / SUBJECTS.find(x => x.id === subjectId).topics.length * 100);
+    }
+    function overallPct(prog) {
+      const enabled = SUBJECTS.filter(s => prog[s.id] && prog[s.id].enabled);
+      if (!enabled.length) return 0;
+      const total = enabled.reduce((a, s) => a + s.topics.length, 0);
+      const done = enabled.reduce((a, s) => a + (prog[s.id].topics.filter(Boolean).length), 0);
+      return Math.round(done / total * 100);
+    }
+    function initials(name) { return name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+    function colorForPct(p) { return p >= 75 ? '#2F6B3D' : p >= 40 ? '#D4A62A' : '#B14A36'; }
+    function avatarColor(name) {
+      const cols = ['#2F6B3D', '#4A7B47', '#D4A62A', '#6B8B3D', '#3B7A57', '#8E6E20', '#B14A36', '#234F2D'];
+      let h = 0; for (let c of name) h += c.charCodeAt(0); return cols[h % cols.length];
+    }
+
+    /* ─── STUDENT RENDER ─── */
+    async function renderStudent() {
+      const u = currentUser;
+      document.getElementById('s-avatar').textContent = initials(u.name);
+      document.getElementById('s-avatar').style.background = avatarColor(u.name);
+      document.getElementById('s-username').textContent = u.name;
+
+      const progRes = await fetch('/api/student/progress');
+      const prog = progRes.ok ? await progRes.json() : {};
+      SUBJECTS.forEach(s => { if (!prog[s.id]) prog[s.id] = { enabled: false, topics: s.topics.map(() => false) }; });
+
+      const [r1, r2] = await Promise.all([fetch('/api/student/resources'), fetch('/api/student/assignments')]);
+      const resData = r1.ok ? await r1.json() : [];
+      const asgData = r2.ok ? await r2.json() : [];
+      const resources = [...resData, ...asgData.map(a => ({ ...a, type: 'assignment' }))];
+
+      const container = document.getElementById('student-content');
+      const totalTopics = SUBJECTS.reduce((a, s) => a + (prog[s.id]?.enabled ? s.topics.length : 0), 0);
+      const doneTopic = SUBJECTS.reduce((a, s) => a + (prog[s.id]?.enabled ? prog[s.id].topics.filter(Boolean).length : 0), 0);
+      const enabledCount = SUBJECTS.filter(s => prog[s.id]?.enabled).length;
+      const overall = overallPct(prog);
+
+      container.innerHTML = `
+    <div style="margin-bottom:1rem">
+      <h2 style="font-size:18px;font-weight:500">Welcome back, ${u.name.split(' ')[0]}!</h2>
+      <p style="font-size:13px;color:#888780;margin-top:2px">Enroll No: ${u.enrollNo} &nbsp;·&nbsp; End-term: May 2026</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-val">${enabledCount}</div><div class="stat-label">Subjects selected</div></div>
+      <div class="stat"><div class="stat-val">${doneTopic}</div><div class="stat-label">Topics completed</div></div>
+      <div class="stat"><div class="stat-val">${totalTopics - doneTopic}</div><div class="stat-label">Topics remaining</div></div>
+      <div class="stat"><div class="stat-val" style="color:${colorForPct(overall)}">${overall}%</div><div class="stat-label">Overall progress</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Select your subjects to prepare</h3>
+      <p style="font-size:12px;color:#888780;margin-bottom:.75rem">Click to toggle — only selected subjects count toward your progress.</p>
+      <div class="subj-grid" id="subj-selector"></div>
+    </div>
+
+    <div class="card">
+      <h3>Study Timetable</h3>
+      <p style="font-size:12px;color:#888780;margin-bottom:.75rem">Based on your selected subjects and remaining days to exam.</p>
+      <div id="timetable-area"></div>
+    </div>
+
+    <div class="card" id="resources-card"></div>
+
+
+    <div class="card" id="notes-card"></div>
+
+    <div id="topics-area"></div>
+  `;
+
+      buildSubjectSelector(prog);
+      buildTimetable(prog);
+      buildResourcesArea(resources, prog);
+      buildNotesArea();
+      buildTopicsArea(prog);
+    }
+
+    function buildSubjectSelector(prog) {
+      const wrap = document.getElementById('subj-selector');
+      wrap.innerHTML = SUBJECTS.map(s => {
+        const sel = prog[s.id]?.enabled;
+        const p = pct(prog, s.id);
+        return `<div class="subj-card ${sel ? 'selected' : ''}" id="sc-${s.id}" style="${sel ? 'border-color:' + s.color + ';' : ''}" onclick="toggleSubject('${s.id}')">
+      <div class="subj-check" style="background:${sel ? s.color : '#d3d1c7'}">${sel ? '✓' : ''}</div>
+      <div class="subj-badge" style="background:${s.bg};color:${s.tc}">${s.code}</div>
+      <div class="subj-name">${s.name}</div>
+      <div class="subj-exam">${s.exam}</div>
+      ${sel ? `<div style="margin-top:6px"><div class="prog-bar" style="height:3px"><div class="prog-fill" style="width:${p}%;background:${s.color}"></div></div><div style="font-size:10px;color:#888780;text-align:right;margin-top:2px">${p}%</div></div>` : ''}
+    </div>`;
+      }).join('');
+    }
+
+    function buildTimetable(prog) {
+      const wrap = document.getElementById('timetable-area');
+      const enabled = SUBJECTS.filter(s => prog[s.id]?.enabled);
+      if (!enabled.length) {
+        wrap.innerHTML = '<div style="text-align:center;padding:1rem;color:#888780;font-size:13px">Select subjects above to generate a timetable.</div>';
+        return;
+      }
+
+      const today = new Date();
+
+      let html = `<table style="width:100%;font-size:12px;text-align:left;border-collapse:collapse;margin-top:5px">
+    <thead>
+      <tr>
+        <th style="padding:8px 10px">Subject</th>
+        <th style="padding:8px 10px">Exam Date</th>
+        <th style="padding:8px 10px">Days Left</th>
+        <th style="padding:8px 10px">Left Topics</th>
+        <th style="padding:8px 10px">Suggested Pace</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+      enabled.forEach(s => {
+        let daysLeft = 30; // default for TBD
+        if (s.exam !== 'CBT – TBD') {
+          const examDate = new Date(s.exam);
+          const diffTime = examDate.getTime() - today.getTime();
+          daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          if (daysLeft < 0) daysLeft = 0;
+        }
+        const topicsLeft = s.topics.length - prog[s.id].topics.filter(Boolean).length;
+        let pace = 'Done';
+        if (topicsLeft > 0) {
+          if (daysLeft > 0) {
+            let p = topicsLeft / daysLeft;
+            pace = p < 1 ? `1 topic / ${Math.ceil(1 / p)} days` : `${Math.ceil(p)} topics / day`;
+          } else {
+            pace = 'Finish today!';
+          }
+        }
+
+        html += `<tr style="border-bottom:.5px solid #f1efe8">
+      <td style="padding:10px;font-weight:500;color:${s.tc}">${s.name}</td>
+      <td style="padding:10px;color:#5f5e5a">${s.exam}</td>
+      <td style="padding:10px"><span class="tag" style="background:${daysLeft < 7 ? '#FBEAF0' : '#EAF3DE'};color:${daysLeft < 7 ? '#A32D2D' : '#27500A'}">${daysLeft} Days</span></td>
+      <td style="padding:10px;font-weight:500">${topicsLeft}</td>
+      <td style="padding:10px;color:#888780">${pace}</td>
+    </tr>`;
+      });
+
+      html += `</tbody></table>`;
+      wrap.innerHTML = html;
+    }
+
+    /* ─── RESOURCES (Question Papers, Notes & Assignments) ─── */
+    function buildResourcesArea(resList, prog) {
+      const wrap = document.getElementById('resources-card');
+      const qpCount = resList.filter(r => r.type === 'qp').length;
+      const notesCount = resList.filter(r => r.type === 'notes').length;
+      const assignmentCount = resList.filter(r => r.type === 'assignment').length;
+      const enabled = SUBJECTS.filter(s => prog[s.id]?.enabled);
+
+      wrap.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; padding-bottom:.5rem; border-bottom:.5px solid var(--border)">
+      <h3 style="border:none; padding:0; margin:0">Question Papers, Notes & Assignments</h3>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('add-resource-form').classList.toggle('hidden')">+ Add</button>
+    </div>
+
+    <div class="stat-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 1rem">
+      <div class="stat"><div class="stat-val">${resList.length}</div><div class="stat-label">Total</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--brand)">${qpCount}</div><div class="stat-label">Question Papers</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--gold)">${notesCount}</div><div class="stat-label">Notes</div></div>
+      <div class="stat"><div class="stat-val" style="color:#7b4bb7">${assignmentCount}</div><div class="stat-label">Assignments</div></div>
+    </div>
+
+    <div id="add-resource-form" class="hidden" style="background:var(--surface-alt); padding: 12px; border-radius: 8px; margin-bottom: 1rem; border: 1px solid var(--soft)">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px">
+        <div>
+          <label style="margin-top:0;margin-bottom:4px">Type</label>
+          <select id="resource-type" onchange="toggleResourceDateField()">
+            <option value="qp">📝 Question Paper</option>
+            <option value="notes">📒 Notes</option>
+            <option value="assignment">📚 Assignment</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:0;margin-bottom:4px">Subject</label>
+          <select id="resource-subject">
+            ${SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div id="resource-date-wrap" class="hidden">
+        <label style="margin-top:10px;margin-bottom:4px">Due Date</label>
+        <input type="date" id="resource-date" />
+      </div>
+      <label style="margin-top:10px;margin-bottom:4px">Title</label>
+      <input type="text" id="resource-title" placeholder="e.g. End-Term 2024 Paper" />
+      <label style="margin-top:10px;margin-bottom:4px">Upload File (PDF/Image)</label>
+      <input type="file" id="resource-file" accept="application/pdf,image/*" style="padding: 6px; margin-bottom: 0;" />
+
+      <button class="btn btn-primary" onclick="handleAddResource()" style="margin-top: 12px;">Save Resource</button>
+    </div>
+
+    <div style="display:flex; gap:4px; margin-bottom:10px">
+      <button class="tab active" onclick="filterResources('all',this)">All</button>
+      <button class="tab" onclick="filterResources('qp',this)">Question Papers</button>
+      <button class="tab" onclick="filterResources('notes',this)">Notes</button>
+      <button class="tab" onclick="filterResources('assignment',this)">Assignments</button>
+    </div>
+
+    <div id="resources-list" style="display:flex; flex-direction:column; gap:8px">
+      ${renderResourceItems(resList, 'all')}
+    </div>
+  `;
+      toggleResourceDateField();
+    }
+
+    function toggleResourceDateField() {
+      const typeEl = document.getElementById('resource-type');
+      const dateWrap = document.getElementById('resource-date-wrap');
+      const dateInput = document.getElementById('resource-date');
+      if (!typeEl || !dateWrap || !dateInput) return;
+      const isAssignment = typeEl.value === 'assignment';
+      dateWrap.classList.toggle('hidden', !isAssignment);
+      if (!isAssignment) dateInput.value = '';
+    }
+
+    function renderResourceItems(resList, filter) {
+      const filtered = filter === 'all' ? resList : resList.filter(r => r.type === filter);
+      if (!filtered.length) return '<div style="text-align:center;color:var(--muted);font-size:12px;padding: 1rem">No resources added yet.</div>';
+      return filtered.map((r, i) => {
+        const realIdx = resList.indexOf(r);
+        const subj = SUBJECTS.find(s => s.id === r.subject);
+        let typeLabel = '📒 Notes';
+        let typeBg = '#FFF8E1';
+        let typeColor = '#F57F17';
+
+        if (r.type === 'qp') {
+          typeLabel = '📝 Question Paper';
+          typeBg = '#E8F5E9';
+          typeColor = '#2E7D32';
+        } else if (r.type === 'assignment') {
+          typeLabel = '📚 Assignment';
+          typeBg = '#F1E8FF';
+          typeColor = '#6D3FB5';
+        }
+        return `<div class="assign-item">
+          <div class="assign-info">
+            <div class="assign-title">${r.title}</div>
+            <div class="assign-meta">
+              <span class="tag" style="background:${typeBg}; color:${typeColor}; padding: 2px 6px">${typeLabel}</span>
+              &nbsp;<span class="tag" style="background:${subj?.bg || '#eee'}; color:${subj?.tc || '#333'}; padding: 2px 6px">${subj?.code || r.subject}</span>
+              ${r.dueDate ? `&nbsp; Due: <b>${r.dueDate}</b>` : ''}
+              ${r.fileName ? `&nbsp; 📄 <a href="${r.filePath}" target="_blank" style="color:var(--brand);text-decoration:none;font-weight:500">${r.fileName}</a>` : ''}
+              &nbsp; <span style="font-size:10px;color:var(--muted)">${r.addedOn || ''}</span>
+            </div>
+          </div>
+          <div class="assign-actions">
+            ${r.filePath ? `<a href="${r.filePath}" target="_blank" class="btn btn-outline btn-sm" style="padding: 4px 8px; border-color:var(--brand); color:var(--brand); text-decoration:none; display:inline-block">👁 View</a>` : ''}
+            <button class="btn btn-outline btn-sm" style="padding: 4px 8px; border-color:var(--danger); color:var(--danger)" onclick="deleteResource(${r.id}, '${r.type}')">🗑</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window._currentResourceFilter = 'all';
+    function filterResources(filter, btn) {
+      window._currentResourceFilter = filter;
+      btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      Promise.all([fetch('/api/student/resources'), fetch('/api/student/assignments')])
+        .then(async ([r1, r2]) => {
+          const resData = r1.ok ? await r1.json() : [];
+          const asgData = r2.ok ? await r2.json() : [];
+          const resources = [...resData, ...asgData.map(a => ({ ...a, type: 'assignment' }))];
+          document.getElementById('resources-list').innerHTML = renderResourceItems(resources, filter);
+        });
+    }
+
+    async function handleAddResource() {
+      const type = document.getElementById('resource-type').value;
+      const subj = document.getElementById('resource-subject').value;
+      const dueDate = document.getElementById('resource-date').value;
+      const title = document.getElementById('resource-title').value.trim();
+      const fileInput = document.getElementById('resource-file');
+      let fileName = '';
+      if (fileInput.files.length > 0) {
+        fileName = fileInput.files[0].name;
+      }
+
+      if (!subj || !title) {
+        alert('Subject and title are required.');
+        return;
+      }
+      if (type === 'assignment' && !dueDate) {
+        alert('Due date is required for assignments.');
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append('subject', subj);
+      fd.append('title', title);
+      fd.append('type', type);
+      if (dueDate) fd.append('date', dueDate);
+      if (fileInput.files.length > 0) fd.append('file', fileInput.files[0]);
+
+      const endpoint = type === 'assignment' ? '/api/student/assignments' : '/api/student/resources';
+      await fetch(endpoint, { method: 'POST', body: fd });
+
+      renderStudent();
+    }
+
+    async function deleteResource(id, type) {
+      if (!confirm('Are you sure you want to delete this resource?')) return;
+      const endpoint = type === 'assignment' ? `/api/student/assignments/${id}` : `/api/student/resources/${id}`;
+      await fetch(endpoint, { method: 'DELETE' });
+      renderStudent();
+    }
+
+    function buildTopicsArea(prog) {
+      const wrap = document.getElementById('topics-area');
+      const enabled = SUBJECTS.filter(s => prog[s.id]?.enabled);
+      if (!enabled.length) { wrap.innerHTML = '<div class="card" style="text-align:center;padding:2rem;color:#888780;font-size:13px">Select subjects above to start tracking your progress.</div>'; return; }
+      wrap.innerHTML = enabled.map(s => {
+        const done = prog[s.id].topics.filter(Boolean).length;
+        const total = s.topics.length;
+        const p = Math.round(done / total * 100);
+        return `<div class="card topic-section">
+      <div class="topic-header" style="background:${s.bg}" onclick="this.nextElementSibling.classList.toggle('hidden')">
+        <h4 style="color:${s.tc}">${s.name} <span style="font-weight:400;font-size:12px">(${done}/${total} topics)</span></h4>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:60px"><div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${s.color}"></div></div></div>
+          <span style="font-size:12px;color:${s.tc};font-weight:500">${p}%</span>
+          <span style="font-size:12px;color:${s.tc}">▾</span>
+        </div>
+      </div>
+      <ul class="topic-list" id="tl-${s.id}">
+        ${s.topics.map((t, i) => `
+          <li class="topic-item ${prog[s.id].topics[i] ? 'done' : ''}" onclick="toggleTopic('${s.id}',${i})">
+            <input type="checkbox" ${prog[s.id].topics[i] ? 'checked' : ''} onclick="event.stopPropagation();toggleTopic('${s.id}',${i})">
+            <span>${t}</span>
+          </li>`).join('')}
+      </ul>
+    </div> `;
+      }).join('');
+    }
+
+    async function toggleSubject(subjectId) {
+      const progRes = await fetch('/api/student/progress');
+      const prog = progRes.ok ? await progRes.json() : {};
+      SUBJECTS.forEach(s => { if (!prog[s.id]) prog[s.id] = { enabled: false, topics: s.topics.map(() => false) }; });
+      prog[subjectId].enabled = !prog[subjectId].enabled;
+      await fetch('/api/student/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [subjectId]: prog[subjectId] })
+      });
+      renderStudent();
+    }
+
+    async function toggleTopic(subjectId, idx) {
+      const progRes = await fetch('/api/student/progress');
+      const prog = progRes.ok ? await progRes.json() : {};
+      SUBJECTS.forEach(s => { if (!prog[s.id]) prog[s.id] = { enabled: false, topics: s.topics.map(() => false) }; });
+      prog[subjectId].topics[idx] = !prog[subjectId].topics[idx];
+      await fetch('/api/student/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [subjectId]: prog[subjectId] })
+      });
+      renderStudent();
+    }
+
+    /* ─── ADMIN RENDER ─── */
+    async function renderAdmin() {
+      document.getElementById('a-username').textContent = currentUser.name;
+      const res = await fetch('/api/admin/data');
+      if (!res.ok) return;
+      const data = await res.json();
+      const users = data.students;
+      const progMap = {};
+      for (const u of users) progMap[u.username] = u.progress || {};
+
+      const avgOverall = users.length ? Math.round(users.reduce((a, u) => a + overallPct(progMap[u.username]), 0) / users.length) : 0;
+      const topStudent = users.sort((a, b) => overallPct(progMap[b.username]) - overallPct(progMap[a.username]))[0];
+      const activeStudents = users.filter(u => SUBJECTS.some(s => progMap[u.username][s.id]?.enabled)).length;
+
+      const container = document.getElementById('admin-content');
+      container.innerHTML = `
+        <div style="margin-bottom:1rem">
+      <h2 style="font-size:18px;font-weight:500">Class Overview</h2>
+      <p style="font-size:13px;color:#888780;margin-top:2px">B.Tech CS (Hons.) · End-Term May 2026 · ${users.length} students</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-val">${users.length}</div><div class="stat-label">Total students</div></div>
+      <div class="stat"><div class="stat-val" style="color:${colorForPct(avgOverall)}">${avgOverall}%</div><div class="stat-label">Class avg progress</div></div>
+      <div class="stat"><div class="stat-val">${activeStudents}</div><div class="stat-label">Active students</div></div>
+      <div class="stat"><div class="stat-val" style="font-size:14px">${topStudent ? topStudent.name.split(' ')[0] : '–'}</div><div class="stat-label">Top performer</div></div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="card">
+        <h3>Subject-wise class average</h3>
+        <div class="chart-wrap"><canvas id="subj-chart" role="img" aria-label="Bar chart of average class progress per subject"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Progress distribution</h3>
+        ${buildDistChart(users, progMap)}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>All students</h3>
+      <div class="tabs">
+        <button class="tab active" onclick="filterStudents('all',this)">All</button>
+        <button class="tab" onclick="filterStudents('high',this)">High (≥70%)</button>
+        <button class="tab" onclick="filterStudents('mid',this)">Medium (40–69%)</button>
+        <button class="tab" onclick="filterStudents('low',this)">Needs help (&lt;40%)</button>
+      </div>
+      <table id="student-table">
+        <thead><tr>
+          <th>Student</th><th>Enroll No</th>
+          ${SUBJECTS.map(s => `<th>${s.name.split(' ')[0]}</th>`).join('')}
+          <th>Overall</th>
+        </tr></thead>
+        <tbody id="student-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="card hidden" id="detail-card">
+      <h3 id="detail-title">Student Detail</h3>
+      <div id="detail-body"></div>
+    </div>
+      `;
+
+      window._adminUsers = users;
+      window._adminProgMap = progMap;
+      renderStudentTable('all');
+      drawSubjectChart(users, progMap);
+    }
+
+    function buildDistChart(users, progMap) {
+      const bands = [{ label: '0–25%', count: 0, col: '#B14A36' }, { label: '26–50%', count: 0, col: '#C79522' }, { label: '51–75%', count: 0, col: '#7C995A' }, { label: '76–100%', count: 0, col: '#2F6B3D' }];
+      users.forEach(u => { const p = overallPct(progMap[u.username]); const i = Math.min(3, Math.floor(p / 25)); bands[i].count++; });
+      const max = Math.max(...bands.map(b => b.count), 1);
+      return `<div style="display:flex;align-items:flex-end;gap:10px;height:160px;padding:1rem 0">
+        ${
+        bands.map(b => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <span style="font-size:12px;font-weight:500;color:#1a1a18">${b.count}</span>
+      <div style="width:100%;background:${b.col};border-radius:4px 4px 0 0;height:${Math.round(b.count / max * 120)}px;min-height:4px"></div>
+      <span style="font-size:10px;color:#888780;text-align:center">${b.label}</span>
+    </div>`).join('')
+      }
+  </div> `;
+    }
+
+    function renderStudentTable(filter) {
+      const users = window._adminUsers;
+      const progMap = window._adminProgMap;
+      const tbody = document.getElementById('student-tbody');
+      const filtered = users.filter(u => {
+        const p = overallPct(progMap[u.username]);
+        if (filter === 'high') return p >= 70;
+        if (filter === 'mid') return p >= 40 && p < 70;
+        if (filter === 'low') return p < 40;
+        return true;
+      });
+      tbody.innerHTML = filtered.map(u => {
+        const overall = overallPct(progMap[u.username]);
+        return `<tr onclick="showStudentDetail('${u.username}')" style="cursor:pointer">
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar" style="background:${avatarColor(u.name)};width:28px;height:28px;font-size:10px">${initials(u.name)}</div>
+        <span style="font-weight:500">${u.name}</span>
+      </div></td>
+      <td style="color:#888780;font-size:12px">${u.enrollNo}</td>
+      ${
+        SUBJECTS.map(s => {
+          const p = pct(progMap[u.username], s.id); const en = progMap[u.username][s.id]?.enabled;
+          return `<td>${en ? `<div style="display:flex;align-items:center;gap:6px"><div class="mini-prog-bar"><div class="mini-prog-fill" style="width:${p}%;background:${s.color}"></div></div><span style="font-size:11px;color:${colorForPct(p)};min-width:28px">${p}%</span></div>` : '<span style="font-size:11px;color:#d3d1c7">—</span>'}</td>`;
+        }).join('')
+      }
+      <td><span class="tag" style="background:${colorForPct(overall)}22;color:${colorForPct(overall)};font-size:12px;padding:3px 8px;border-radius:6px;font-weight:500">${overall}%</span></td>
+    </tr> `;
+      }).join('');
+    }
+
+    function filterStudents(filter, btn) {
+      document.querySelectorAll('#admin-content .tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderStudentTable(filter);
+      document.getElementById('detail-card').classList.add('hidden');
+    }
+
+    function showStudentDetail(username) {
+      const users = window._adminUsers;
+      const progMap = window._adminProgMap;
+      const u = users.find(x => x.username === username);
+      const prog = progMap[username];
+      const card = document.getElementById('detail-card');
+      const body = document.getElementById('detail-body');
+      document.getElementById('detail-title').textContent = `${ u.name } — Detailed Progress`;
+      card.classList.remove('hidden');
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem">
+          ${
+        SUBJECTS.map(s => {
+          const p = pct(prog, s.id);
+          const en = prog[s.id]?.enabled;
+          const done = en ? prog[s.id].topics.filter(Boolean).length : 0;
+          const total = s.topics.length;
+          return `<div style="background:${en ? s.bg : '#f9f9f7'};border-radius:8px;padding:10px;opacity:${en ? 1 : .5}">
+          <div style="font-size:10px;font-weight:500;color:${s.tc};margin-bottom:4px">${s.code}</div>
+          <div style="font-size:13px;font-weight:500;color:#1a1a18;margin-bottom:6px">${s.name}</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${s.color}"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#888780;margin-top:4px">
+            <span>${en ? 'Active' : 'Not selected'}</span>
+            <span>${done}/${total} (${p}%)</span>
+          </div>
+        </div>`;
+        }).join('')
+      }
+    </div>
+        <div style="font-size:12px;color:#888780;padding-top:.5rem;border-top:.5px solid #d3d1c7">
+          Overall: <b style="color:${colorForPct(overallPct(prog))}">${overallPct(prog)}%</b> &nbsp;·&nbsp;
+          Subjects active: <b>${SUBJECTS.filter(s => prog[s.id]?.enabled).length}/6</b>
+        </div>`;
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function drawSubjectChart(users, progMap) {
+      const ctx = document.getElementById('subj-chart');
+      if (!ctx) return;
+      const avgs = SUBJECTS.map(s => {
+        const active = users.filter(u => progMap[u.username][s.id]?.enabled);
+        if (!active.length) return 0;
+        return Math.round(active.reduce((a, u) => a + pct(progMap[u.username], s.id), 0) / active.length);
+      });
+      if (adminChart) adminChart.destroy();
+      adminChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: SUBJECTS.map(s => s.name.split(' ')[0]),
+          datasets: [{
+            label: 'Class avg %',
+            data: avgs,
+            backgroundColor: SUBJECTS.map(s => s.color + 'bb'),
+            borderColor: SUBJECTS.map(s => s.color),
+            borderWidth: 1.5,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: 0, max: 100, ticks: { callback: v => v + '%', font: { size: 11 } }, grid: { color: '#f1efe8' } },
+            x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    /* ─── NOTES ─── */
+    async function buildNotesArea() {
+      const res = await fetch('/api/student/notes');
+      const notes = res.ok ? await res.json() : [];
+      const wrap = document.getElementById('notes-card');
+
+      const colors = ['#F8EECF', '#E6F0E4', '#FBEAF0', '#EAF2FE', '#F3E5F5'];
+
+      wrap.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; padding-bottom:.5rem; border-bottom:.5px solid var(--border)">
+          <h3 style="border:none; padding:0; margin:0">Sticky Notes & Reminders</h3>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <textarea id="note-input" placeholder="Type a reminder or quick note..." rows="2" style="width:100%; padding:9px 12px; border:.5px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit; resize:vertical; background:var(--input); color:var(--text); outline:none; transition: border .15s;"></textarea>
+          <div style="display:flex; justify-content:flex-end">
+            <button class="btn btn-primary btn-sm" onclick="handleAddNote()" style="margin:0">Save Note</button>
+          </div>
+        </div>
+        <div class="notes-grid">
+          ${notes.length ? '' : '<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding: 1rem">No notes added.</div>'}
+          ${notes.map((n, i) => `
+            <div class="note-card" style="background:${colors[i % colors.length]}; border: 1px solid rgba(0,0,0,0.05);">
+              <div class="note-card-text" style="color:#111">${n.text}</div>
+              <div class="note-card-footer">
+                <span style="opacity:0.7; color:#111">${n.date}</span>
+                <button class="btn-icon" style="color:#111; opacity:0.6" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.6" onclick="deleteNote(${n.id})" aria-label="Delete note">🗑</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('note-input').addEventListener('focus', function() {
+        this.style.borderColor = 'var(--brand)';
+        this.style.background = 'var(--surface)';
+      });
+      document.getElementById('note-input').addEventListener('blur', function() {
+        this.style.borderColor = 'var(--border)';
+        this.style.background = 'var(--input)';
+      });
+    }
+
+    async function handleAddNote() {
+      const textEl = document.getElementById('note-input');
+      const text = textEl.value.trim();
+      if (!text) return;
+      const date = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+      await fetch('/api/student/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, date })
+      });
+      buildNotesArea();
+    }
+
+    async function deleteNote(id) {
+      await fetch('/api/student/notes/' + id, { method: 'DELETE' });
+      buildNotesArea();
+    }
+
+    /* ─── START ─── */
+    initTheme();
+
+    init();
+
+  </script>
+</body>
+
+</html>
